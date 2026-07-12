@@ -16,6 +16,6 @@ url: "https://pypi.org/project/sign-vectors/"
 
 identifiers:
   - type: doi
-    value: todo
+    value: 10.5281/zenodo.21323069
 
 license: "GPL-3.0"
