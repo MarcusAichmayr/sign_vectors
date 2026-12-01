@@ -1212,7 +1212,8 @@ class PartialSignVector(SageObject):
         temp = set()
 
         if indices is None:
-            indices = range(len(self))
+            # determined components have only one sign, so they need not be expanded
+            indices = ~self._determined_support()
             cast_sv = True
 
         for e in indices:
