@@ -43,6 +43,57 @@ class _OrientedMatroid(SageObject):
     def _repr_(self) -> str:
         return f"Oriented matroid of dimension {self.dimension} with elements of size {self.ground_set_size}."
 
+    def __eq__(self, other: object) -> bool:
+        r"""
+        Return whether two oriented matroids are equal.
+
+        Two oriented matroids on the same ground set are equal
+        if their chirotopes agree up to a global sign.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om == OrientedMatroid(matrix([[-1, -2, 0, 0], [0, 1, 2, 3]]))
+            True
+            sage: om == OrientedMatroid.from_cocircuits(om.cocircuits())
+            True
+            sage: om == om.dual()
+            False
+
+        TESTS:
+
+        Equal oriented matroids have the same hash value::
+
+            sage: len({om, OrientedMatroid.from_chirotope(om.chirotope(), 2, 4), om.dual().dual()})
+            1
+        """
+        if not isinstance(other, _OrientedMatroid):
+            return NotImplemented
+        return (
+            self.ground_set_size == other.ground_set_size
+            and self.rank == other.rank
+            and self._canonical_chirotope() == other._canonical_chirotope()
+        )
+
+    def __hash__(self) -> int:
+        r"""Return the hash value of this oriented matroid."""
+        return hash((self.ground_set_size, self.rank, self._canonical_chirotope()))
+
+    def _canonical_chirotope(self) -> str:
+        r"""
+        Return the chirotope as a string, with the sign chosen such that the first nonzero entry is ``+``.
+
+        A chirotope and its negative define the same oriented matroid.
+        """
+        entries = self.chirotope_as_string()
+        for entry in entries:
+            if entry == "-":
+                return entries.translate(str.maketrans("+-", "-+"))
+            if entry == "+":
+                break
+        return entries
+
     @staticmethod
     def from_chirotope(entries: list[int] | str, rank: int, ground_set_size: int) -> "_OrientedMatroid":
         r"""
@@ -1335,4 +1386,9 @@ class OrientedMatroid(_OrientedMatroidFromMatrix):
         [0, 0, 0, 0, 0, +, 0, 0, +, 0, 0, 0, 0, -, -]
         sage: om.f_vector()
         [1, 8, 24, 32, 16]
+
+    Two oriented matroids are equal if their chirotopes agree up to a global sign::
+
+        sage: om == OrientedMatroid.from_chirotope("00000-00-0000++", 4, 6)
+        True
     """
