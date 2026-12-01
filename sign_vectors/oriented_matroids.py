@@ -699,8 +699,6 @@ class _OrientedMatroid(SageObject):
         while covectors_new:
             element1 = covectors_new.pop()
             for element2 in cocircuits:
-                if element2 <= element1:
-                    continue
                 new_element = element2.compose(element1)
                 if new_element not in covectors:
                     covectors.add(new_element)
@@ -734,8 +732,6 @@ class _OrientedMatroid(SageObject):
         while covectors_new:
             element1 = covectors_new.pop()
             for element2 in vertices:
-                if element2 <= element1:
-                    continue
                 new_element = element2.compose(element1)
                 if new_element not in covectors:
                     covectors.add(new_element)
