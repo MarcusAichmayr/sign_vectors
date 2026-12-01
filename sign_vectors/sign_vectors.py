@@ -76,6 +76,7 @@ from random import choices
 
 from sage.data_structures.bitset import FrozenBitset
 from sage.structure.sage_object import SageObject
+from sage.symbolic.expression import Expression
 from sage.symbolic.ring import SR
 
 
@@ -216,21 +217,43 @@ def sign_symbolic(value) -> int:
         sage: assume(a > 0, b > 0, c > 0, d > 0)
         sage: sign_symbolic((a + b)*(c + d) - b*c)
         1
+
+    TESTS:
+
+    For symbolic expressions, the slow test for zero comes last.
+    Zeros are still found, also if they are not written as ``0``::
+
+        sage: sign_symbolic(SR(0))
+        0
+        sage: sign_symbolic(sqrt(2) * sqrt(3) - sqrt(6))
+        0
+        sage: sign_symbolic(-a)
+        -1
+        sage: forget()
     """
-    if value == 0:
+    # testing a symbolic expression for zero is slow, so for expressions this test comes last
+    # (the exact type check is much cheaper than isinstance for numbers)
+    if type(value) is Expression:
+        if value.is_trivial_zero():
+            return 0
+    elif value == 0:
         return 0
     if value > 0:
         return 1
     if value < 0:
         return -1
+    if value == 0:
+        return 0
 
     expr = SR(value).simplify_full()
-    if expr == 0:
+    if expr.is_trivial_zero():
         return 0
     if expr > 0:
         return 1
     if expr < 0:
         return -1
+    if expr == 0:
+        return 0
 
     warnings.warn("Cannot determine sign of symbolic expression, using 0 instead.")
     return 0
