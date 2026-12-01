@@ -1071,11 +1071,22 @@ class _OrientedMatroidFromMatrix(_OrientedMatroid):
 
 
 class _OrientedMatroidFromChirotope(_OrientedMatroid):
+    r"""
+    Create an oriented matroid from a chirotope.
+
+    TESTS::
+
+        sage: from sign_vectors import *
+        sage: om = OrientedMatroid.from_chirotope([1, 2, -3, 4, -6, 0], 2, 4)
+        sage: om._compute_rank()
+        sage: om.rank
+        2
+    """
     def __init__(self, chirotope: Chirotope) -> None:
         super().__init__(ground_set_size=chirotope.ground_set_size, rank=chirotope.rank, chirotope_cls=chirotope)
 
     def _compute_rank(self) -> None:
-        self._rank = self._chirotope.rank()
+        self._rank = self._chirotope.rank
 
 
 class _OrientedMatroidFromCocircuits(_OrientedMatroid):
