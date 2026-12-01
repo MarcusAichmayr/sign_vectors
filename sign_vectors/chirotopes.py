@@ -195,7 +195,24 @@ class Chirotope:
         return "".join(str(self.entry(tuple(rset))) for rset in Combinations(self.ground_set_size, self.rank))
 
     def entry(self, rset: list[int]) -> Sign:
-        r"""Return the chirotope entry given by ``rset``."""
+        r"""
+        Return the chirotope entry given by ``rset``.
+
+        TESTS:
+
+        The indices can be given in any order, and a repeated index gives ``0``::
+
+            sage: from sign_vectors import *
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: c = Chirotope.from_cocircuits(om.cocircuits(), 2, 4)
+            sage: c.entry((1, 2)), c.entry((2, 1)), c.entry((1, 1))
+            (+, -, 0)
+            sage: c.entry((0, 9))
+            Traceback (most recent call last):
+            ...
+            ValueError: Expected 2 indices from 0 to 3, got [0, 9].
+        """
         if not isinstance(rset, tuple):
             rset = tuple(rset)
         if not self._has_entry(rset):
@@ -211,6 +228,23 @@ class Chirotope:
     def _compute_entry(self, rset: list[int]) -> Sign:
         r"""Compute the chirotope entry given by ``rset``."""
         raise NotImplementedError
+
+    def _entry_from_any_order(self, rset: tuple[int]) -> Sign:
+        r"""
+        Return the entry for indices that are not sorted.
+
+        A chirotope is alternating: swapping two indices changes the sign of the entry.
+        """
+        sorted_rset = tuple(sorted(set(rset)))
+        if len(rset) != self.rank or (rset and (sorted_rset[0] < 0 or sorted_rset[-1] >= self.ground_set_size)):
+            raise ValueError(f"Expected {self.rank} indices from 0 to {self.ground_set_size - 1}, got {list(rset)}.")
+        if len(sorted_rset) < len(rset):  # a repeated index
+            return Sign.ZERO
+        if sorted_rset == rset:
+            raise ValueError(f"No entry for {list(rset)}.")
+        inversions = sum(i > j for k, i in enumerate(rset) for j in rset[k + 1:])
+        value = self.entry(sorted_rset)
+        return -value if inversions & 1 else value
 
     def entries(self) -> list[Sign]:
         r"""Return all chirotope entries in lexicographic order."""
@@ -294,7 +328,19 @@ class Chirotope:
 
     @staticmethod
     def from_list(entries: list[Sign], rank: int, ground_set_size: int) -> "Chirotope":
-        r"""Construct a chirotope from its entries."""
+        r"""
+        Construct a chirotope from its entries.
+
+        TESTS:
+
+        The number of entries must fit rank and ground set size::
+
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: Chirotope.from_list([1, 2, -3], 2, 4)
+            Traceback (most recent call last):
+            ...
+            ValueError: Expected 6 entries for rank 2 on 4 elements, got 3.
+        """
         return _ChirotopeFromEntries(entries, rank, ground_set_size)
 
     @staticmethod
@@ -316,11 +362,16 @@ class Chirotope:
 class _ChirotopeFromEntries(Chirotope):
     def __init__(self, entries: list[Sign], rank: int, ground_set_size: int) -> None:
         super().__init__(rank, ground_set_size)
-        for rset, value in zip(Combinations(ground_set_size, rank), entries):
+        entries = list(entries)
+        rsets = Combinations(ground_set_size, rank)
+        if len(entries) != rsets.cardinality():
+            raise ValueError(f"Expected {rsets.cardinality()} entries for rank {rank} on {ground_set_size} elements, got {len(entries)}.")
+        for rset, value in zip(rsets, entries):
             self._set_entry(tuple(rset), Sign(value))
 
     def _compute_entry(self, rset: list[int]) -> Sign:
-        raise NotImplementedError("All entries are already set.")
+        # all entries for sorted indices are set
+        return self._entry_from_any_order(rset)
 
 
 class _ChirotopeFromMatrix(Chirotope):
@@ -398,7 +449,10 @@ class _ChirotopeFromMinimalSupportElements(Chirotope):
 
     def _compute_entry(self, rset: list[int]) -> Sign:
         self._set_entries()
-        return super().entry(rset)
+        if self._has_entry(rset):
+            return self._chirotope_dict[rset]
+        # the indices are not sorted
+        return self._entry_from_any_order(rset)
 
     def _set_entries(self) -> None:
         self._set_other_nonzero_entries_from(self._set_zero_entries_and_first_nonzero())
