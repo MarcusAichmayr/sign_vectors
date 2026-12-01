@@ -466,18 +466,20 @@ class _OrientedMatroid(SageObject):
             return
         for indices in Combinations(self.ground_set_size, self.rank - 1):
             try:
-                yield self.cocircuit(indices)
-                yield -self.cocircuit(indices)
+                cocircuit = self.cocircuit(indices)
             except ValueError:
                 continue
+            yield cocircuit
+            yield -cocircuit
 
     def _circuit_generator(self) -> Iterator[SignVector]:
         for indices in Combinations(self.ground_set_size, self.rank + 1):
             try:
-                yield self.circuit(indices)
-                yield -self.circuit(indices)
+                circuit = self.circuit(indices)
             except ValueError:
                 continue
+            yield circuit
+            yield -circuit
 
     def cocircuits(self) -> set[SignVector]:
         r"""
