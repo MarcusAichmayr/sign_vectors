@@ -70,7 +70,7 @@ at the root directory of the repository.
 
 ## Testing
 
-To run the test suite, install the package and run the command
+To test the code in this repository, run the command
 
     make test
 

@@ -4,7 +4,7 @@ install:
 	sage -pip install --upgrade .
 
 test:
-	sage -t sign_vectors/
+	PYTHONPATH=. sage -t sign_vectors/
 
 doc:
 	cd docs && make html
