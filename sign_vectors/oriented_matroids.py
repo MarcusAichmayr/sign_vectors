@@ -51,6 +51,8 @@ class _OrientedMatroid(SageObject):
         INPUT:
 
         - ``entries`` -- a list of integers or a string of ``+``, ``-``, ``0``.
+        - ``rank`` -- the rank of the oriented matroid.
+        - ``ground_set_size`` -- the size of the ground set.
 
         OUTPUT:
 

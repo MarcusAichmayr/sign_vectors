@@ -163,12 +163,12 @@ class PartialSignVector(SageObject):
 
         .. NOTE::
 
-            The union of``negative_support``, ``zero_support`` and ``positive_support``should be a full set.
+            The union of ``negative_support``, ``zero_support`` and ``positive_support`` should be a full set.
             For efficiency, this is not checked.
 
         .. SEEALSO::
 
-            - :func: `~partial_sign_vector`
+            - :func:`~partial_sign_vector`
 
         TESTS::
 
@@ -476,7 +476,7 @@ class PartialSignVector(SageObject):
         - ``indices`` -- list of indices
 
         OUTPUT:
-        Returns a new sign vector. Components of ``indices`` are multiplied by ``-1``.
+        Returns a new partial sign vector. Components of ``indices`` are multiplied by ``-1``.
 
         EXAMPLES::
 
@@ -518,8 +518,8 @@ class PartialSignVector(SageObject):
         - ``sign`` -- sign as integer list or string
 
         OUTPUT:
-        Returns a new sign vector of same length. Components with indices in
-        ``indices`` are set to ``-``.
+        Returns a new partial sign vector of same length. Components with indices in
+        ``indices`` are set to ``sign``.
 
         EXAMPLES::
 
@@ -621,7 +621,7 @@ class PartialSignVector(SageObject):
         - ``other`` -- a sign vector or partial sign vector
 
         OUTPUT:
-        List of elements ``e`` such that ``self[e] == -other[e] != 0``.
+        List of elements ``e`` such that ``self[e] == other[e] != 0``.
 
         EXAMPLES::
 
@@ -706,6 +706,7 @@ class PartialSignVector(SageObject):
         - ``other`` -- a sign vector or partial sign vector
 
         OUTPUT:
+
         - Return ``True`` if the (partial) sign vectors are orthogonal and ``False`` otherwise.
 
         EXAMPLES::
@@ -1007,7 +1008,7 @@ class PartialSignVector(SageObject):
 
         .. SEEALSO::
 
-            - :meth: `issubset`
+            - :meth:`issubset`
 
         EXAMPLES::
 
@@ -1040,7 +1041,7 @@ class PartialSignVector(SageObject):
 
         .. SEEALSO::
 
-            - :meth: `issubset`
+            - :meth:`issubset`
 
         EXAMPLES::
 
@@ -1069,7 +1070,7 @@ class PartialSignVector(SageObject):
 
         .. SEEALSO::
 
-            - :meth: `issubset`
+            - :meth:`issubset`
 
         EXAMPLES::
 
@@ -1102,7 +1103,7 @@ class PartialSignVector(SageObject):
 
         .. SEEALSO::
 
-            - :meth: `conforms`
+            - :meth:`issubset`
 
         EXAMPLES::
 
@@ -1190,7 +1191,8 @@ class PartialSignVector(SageObject):
 
         INPUT:
 
-        - ``indices`` -- a list of indices, an integer or None
+        - ``indices`` -- a list of indices (optional).
+          By default, all components are determined and the result consists of sign vectors.
 
         EXAMPLES::
 

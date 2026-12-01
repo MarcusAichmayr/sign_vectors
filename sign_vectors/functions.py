@@ -103,7 +103,7 @@ def upper_closure(iterable: set[SignVector]) -> set[SignVector]:
 
        The sign vector :math:`X` is in the upper closure
        of a set of sign vectors :math:`W`
-       if there exists :math:`Y \in W` with :math:`X \leq Y`.
+       if there exists :math:`Y \in W` with :math:`Y \leq X`.
 
     EXAMPLES:
 
@@ -221,6 +221,7 @@ def total_closure(iterable: set[SignVector]) -> set[SignVector]:
 def _orthogonal_complement(iterable: set[SignVector]) -> set[PartialSignVector]:
     r"""
     Compute the orthogonal complement of given sign vectors.
+
     INPUT:
 
     - ``iterable`` -- an iterable of sign vectors
@@ -272,12 +273,13 @@ def _orthogonal_complement(iterable: set[SignVector]) -> set[PartialSignVector]:
 def orthogonal_complement(iterable: set[SignVector]) -> set[SignVector]:
     r"""
     Compute the orthogonal complement of given sign vectors.
+
     INPUT:
 
     - ``iterable`` -- an iterable of sign vectors
 
     OUTPUT:
-    Return the orthogonal complement of ``iterable`` as a set of partial sign vectors.
+    Return the orthogonal complement of ``iterable`` as a set of sign vectors.
 
     EXAMPLES:
 
@@ -328,18 +330,16 @@ def orthogonal_complement(iterable: set[SignVector]) -> set[SignVector]:
 
 def contraction(iterable: set[SignVector], indices: list[int]) -> set[SignVector]:
     r"""
-    Return all sign vectors or vectors that are zero on given components.
+    Return all sign vectors that are zero on given components.
 
     INPUT:
 
-    - ``iterable`` -- an iterable of sign vectors or vectors
+    - ``iterable`` -- an iterable of sign vectors
     - ``indices`` -- a list of indices.
 
     OUTPUT:
 
-    - If ``keep_components`` is false, remove entries in ``indices``. (default)
-
-    - If ``keep_components`` is true, keep entries in ``indices``.
+    A set of these sign vectors, with the entries in ``indices`` removed.
 
     EXAMPLES::
 

@@ -275,12 +275,12 @@ class SignVector(SageObject):
 
         .. NOTE::
 
-            The ``positive_support`` and ``negative_support`` should be disjoined.
+            The ``positive_support`` and ``negative_support`` should be disjoint.
             For efficiency, this is not checked when creating a sign vector object.
 
         .. SEEALSO::
 
-            - :func: `~sign_vector`
+            - :func:`~sign_vector`
 
         TESTS::
 
@@ -569,9 +569,9 @@ class SignVector(SageObject):
             sage: X = sign_vector("-+00+")
             sage: X
             (-+00+)
-            sage: -1*X
+            sage: X*(-1)
             (+-00-)
-            sage: 1*X
+            sage: X*1
             (-+00+)
         """
         if value > 0:
@@ -590,9 +590,9 @@ class SignVector(SageObject):
             sage: X = sign_vector("-+00+")
             sage: X
             (-+00+)
-            sage: X*(-1)
+            sage: -1*X
             (+-00-)
-            sage: X*1
+            sage: 1*X
             (-+00+)
         """
         return self * value
@@ -1002,7 +1002,7 @@ class SignVector(SageObject):
 
         .. SEEALSO::
 
-            - :meth: `conforms`
+            - :meth:`conforms`
 
         EXAMPLES::
 
@@ -1039,7 +1039,7 @@ class SignVector(SageObject):
 
         .. SEEALSO::
 
-            - :meth: `conforms`
+            - :meth:`conforms`
 
         EXAMPLES::
 
@@ -1072,7 +1072,7 @@ class SignVector(SageObject):
 
         .. SEEALSO::
 
-            - :meth: `conforms`
+            - :meth:`conforms`
 
         EXAMPLES::
 
@@ -1109,7 +1109,7 @@ class SignVector(SageObject):
 
         .. SEEALSO::
 
-            - :meth: `conforms`
+            - :meth:`conforms`
 
         EXAMPLES::
 

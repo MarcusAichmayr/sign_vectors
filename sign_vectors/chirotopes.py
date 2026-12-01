@@ -195,7 +195,7 @@ class Chirotope:
         return "".join(str(self.entry(tuple(rset))) for rset in Combinations(self.ground_set_size, self.rank))
 
     def entry(self, rset: list[int]) -> Sign:
-        r"""Return the chirotope entry given by ``indices``."""
+        r"""Return the chirotope entry given by ``rset``."""
         if not isinstance(rset, tuple):
             rset = tuple(rset)
         if not self._has_entry(rset):
@@ -209,7 +209,7 @@ class Chirotope:
         self._chirotope_dict[rset] = value
 
     def _compute_entry(self, rset: list[int]) -> Sign:
-        r"""Compute the chirotope entry given by ``indices``."""
+        r"""Compute the chirotope entry given by ``rset``."""
         raise NotImplementedError
 
     def entries(self) -> list[Sign]:
