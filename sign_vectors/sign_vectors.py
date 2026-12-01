@@ -260,7 +260,23 @@ def sign_symbolic(value) -> int:
 
 
 class SignVector(SageObject):
-    r"""A sign vector."""
+    r"""
+    A sign vector.
+
+    .. NOTE::
+
+        Sign vectors of different lengths compare equal
+        if they agree after appending zeros to the shorter one.
+        Hence, a set or dictionary should only contain sign vectors of the same length.
+
+    EXAMPLES::
+
+        sage: from sign_vectors import *
+        sage: sign_vector("+0") == sign_vector("+")
+        True
+        sage: len({sign_vector("+0"), sign_vector("+")})
+        1
+    """
 
     __slots__ = ("_positive_support", "_negative_support")
 
