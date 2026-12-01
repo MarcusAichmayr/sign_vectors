@@ -1007,7 +1007,7 @@ class SignVector(SageObject):
         if isinstance(other, SignVector):
             return self.conforms(other)
         if other == 0:
-            return all(a <= 0 for a in self)
+            return self._positive_support.isempty()
         return False
 
     def __lt__(self, other: SignVector) -> bool:
@@ -1077,7 +1077,7 @@ class SignVector(SageObject):
         if isinstance(other, SignVector):
             return other.conforms(self)
         if other == 0:
-            return all(a >= 0 for a in self)
+            return self._negative_support.isempty()
         return False
 
     def __gt__(self, other: SignVector) -> bool:
