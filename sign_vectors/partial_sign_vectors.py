@@ -486,8 +486,26 @@ class PartialSignVector(SageObject):
             (-+p0+)
             sage: X.flip_signs([0, 2, 3])
             (++n0+)
+
+        Components that can be ``+`` and ``-`` do not change::
+
+            sage: Y = partial_sign_vector("*/pn")
+            sage: Y.flip_signs([0, 1, 2, 3])
+            (*/np)
+
+        TESTS:
+
+        An empty list changes nothing, and an index that is too large is rejected::
+
+            sage: X.flip_signs([])
+            (-+p0+)
+            sage: X.flip_signs([5])
+            Traceback (most recent call last):
+            ...
+            ValueError: bitset capacity does not allow storing the passed iterable
         """
-        indices = FrozenBitset(indices) & (self._positive_support | self._negative_support)
+        # components that can be + and - stay the same
+        indices = FrozenBitset(indices, capacity=self.length()) & (self._positive_support ^ self._negative_support)
         return self.__class__(self._negative_support ^ indices , self._zero_support, self._positive_support ^ indices)
 
     def set_sign(self, indices: list[int], sign:list[int] | str) -> PartialSignVector:
