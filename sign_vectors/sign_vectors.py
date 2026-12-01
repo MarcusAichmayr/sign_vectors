@@ -72,9 +72,9 @@ The conformal relation is a partial order on a set of sign vectors::
 
 from __future__ import annotations
 import warnings
-from random import choices
 
 from sage.data_structures.bitset import FrozenBitset
+from sage.misc.prandom import choice
 from sage.structure.sage_object import SageObject
 from sage.symbolic.expression import Expression
 from sage.symbolic.ring import SR
@@ -174,8 +174,16 @@ def random_sign_vector(length: int) -> SignVector:
 
         sage: len(random_sign_vector(5))
         5
+
+    The result depends only on Sage's random seed::
+
+        sage: set_random_seed(5)
+        sage: X = random_sign_vector(8)
+        sage: set_random_seed(5)
+        sage: X == random_sign_vector(8)
+        True
     """
-    return SignVector.from_string("".join(choices("00+-", k=length)))
+    return SignVector.from_string("".join(choice("00+-") for _ in range(length)))
 
 
 def sign_symbolic(value) -> int:

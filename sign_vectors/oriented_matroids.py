@@ -14,11 +14,11 @@ Oriented matroids
 #############################################################################
 
 from typing import Iterator
-from random import choice
 
 from sage.combinat.combination import Combinations
 from sage.combinat.posets.lattices import LatticePoset
 from sage.matroids.constructor import Matroid
+from sage.misc.prandom import choice
 from sage.structure.sage_object import SageObject
 
 from . import SignVector, sign_vector, zero_sign_vector
@@ -571,6 +571,20 @@ class _OrientedMatroid(SageObject):
 
             - :meth:`elements`
             - :meth:`faces`
+
+        TESTS:
+
+        The result depends only on Sage's random seed::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: set_random_seed(1)
+            sage: X = om.an_element()
+            sage: set_random_seed(1)
+            sage: X == om.an_element()
+            True
+            sage: X in om.elements()
+            True
         """
         return choice(list(self.elements()))
 
