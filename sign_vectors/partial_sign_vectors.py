@@ -515,7 +515,7 @@ class PartialSignVector(SageObject):
         INPUT:
 
         - ``indices`` -- list of indices
-        - ``sign`` -- sign as integer list or string
+        - ``sign`` -- sign as a list or tuple of integers, or as a string
 
         OUTPUT:
         Returns a new partial sign vector of same length. Components with indices in
@@ -534,6 +534,20 @@ class PartialSignVector(SageObject):
             sage: X.set_sign([0, 2, 3], [0])
             (0+00+)
 
+        TESTS:
+
+        A tuple works like a list, other types and unknown signs are rejected::
+
+            sage: X.set_sign([0, 2, 3], (0,))
+            (0+00+)
+            sage: X.set_sign([0], 1)
+            Traceback (most recent call last):
+            ...
+            TypeError: Expected a string, list or tuple as sign, got 1.
+            sage: X.set_sign([0], "x")
+            Traceback (most recent call last):
+            ...
+            ValueError: Unknown sign 'x'.
         """
         indices = FrozenBitset(indices)
         negative_support = self._negative_support
@@ -541,6 +555,8 @@ class PartialSignVector(SageObject):
         positive_support = self._positive_support
 
         if isinstance(sign, str):
+            if sign not in ["-", "0", "+", "n", "/", "p", "*"]:
+                raise ValueError(f"Unknown sign {sign!r}.")
             if sign in ["-", "n","/","*"]:
                 negative_support = negative_support | indices
             else:
@@ -558,7 +574,7 @@ class PartialSignVector(SageObject):
 
             return self.__class__(negative_support, zero_support, positive_support)
 
-        if isinstance(sign, list):
+        if isinstance(sign, (list, tuple)):
             if -1 in sign:
                 negative_support = negative_support | indices
             else:
@@ -575,6 +591,8 @@ class PartialSignVector(SageObject):
                 positive_support = positive_support - indices
 
             return self.__class__(negative_support, zero_support, positive_support)
+
+        raise TypeError(f"Expected a string, list or tuple as sign, got {sign!r}.")
 
     def delete_components(self, indices: list[int]) -> PartialSignVector:
         r"""
@@ -1316,7 +1334,17 @@ class PartialSignVector(SageObject):
             sage: from sign_vectors.partial_sign_vectors import *
             sage: PartialSignVector.from_string("+*0+/")
             (+*0+/)
+
+        TESTS::
+
+            sage: partial_sign_vector("+x-")
+            Traceback (most recent call last):
+            ...
+            ValueError: Unknown sign 'x' in '+x-'.
         """
+        for t in s:
+            if t not in "-0+n/p*":
+                raise ValueError(f"Unknown sign {t!r} in {s!r}.")
         return cls.from_support(
             (pos for pos, t in enumerate(s) if t in ["-", "n","/","*"]),
             (pos for pos, t in enumerate(s) if t in ["0", "n","p","*"]),
