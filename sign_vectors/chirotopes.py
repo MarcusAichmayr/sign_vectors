@@ -235,10 +235,32 @@ class Chirotope:
             sage: d = Chirotope.from_list(c.entries(), c.rank, c.ground_set_size)
             sage: c == d
             True
+
+        TESTS:
+
+        Chirotopes of different rank are different, even if their entries agree::
+
+            sage: Chirotope.from_list([1, 1, 1, 1], 1, 4) == Chirotope.from_list([1, 1, 1, 1], 3, 4)
+            False
+
+        Equal chirotopes have the same hash value::
+
+            sage: hash(c) == hash(d)
+            True
+            sage: len({c, d})
+            1
         """
         if not isinstance(other, Chirotope):
             return NotImplemented
-        return self.as_string() == other.as_string()
+        return (
+            self.rank == other.rank
+            and self.ground_set_size == other.ground_set_size
+            and self.as_string() == other.as_string()
+        )
+
+    def __hash__(self) -> int:
+        r"""Return the hash value of this chirotope."""
+        return hash((self.rank, self.ground_set_size, self.as_string()))
 
     def dual(self) -> "Chirotope":
         r"""
