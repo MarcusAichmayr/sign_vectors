@@ -24,7 +24,7 @@ jobs:
       - name: Install Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: "3.12"
       - name: Install tox
         run: pip install tox
       # tox installs the package with passagemath (see tox.ini and setup.py) and runs the doctests
