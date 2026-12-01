@@ -412,14 +412,16 @@ class _OrientedMatroid(SageObject):
             if i in indices:
                 pos += 1
                 continue
-            value = self.chirotope_entry(sorted(indices + [i]))
+            # a plain integer, since negating a Sign is slow
+            value = int(self.chirotope_entry(sorted(indices + [i])))
             if value != 0:
                 # check whether pos is even or odd
                 element[i] = -value if (pos & 1) else value
-        result = sign_vector(element)
-        if result == 0:
+        positive_support = [i for i, value in enumerate(element) if value > 0]
+        negative_support = [i for i, value in enumerate(element) if value < 0]
+        if not positive_support and not negative_support:
             raise ValueError("Computed zero cocircuit.")
-        return result
+        return SignVector.from_support(positive_support, negative_support, self.ground_set_size)
 
     def circuit(self, indices: list[int]) -> SignVector:
         r"""
@@ -452,14 +454,16 @@ class _OrientedMatroid(SageObject):
         for pos in range(self.rank + 1):
             rset = indices.copy()
             i = rset.pop(pos)
-            value = self.chirotope_entry(rset)
+            # a plain integer, since negating a Sign is slow
+            value = int(self.chirotope_entry(rset))
             if value != 0:
                 # check whether pos is even or odd
                 element[i] = -value if (pos & 1) else value
-        result = sign_vector(element)
-        if result == 0:
+        positive_support = [i for i, value in enumerate(element) if value > 0]
+        negative_support = [i for i, value in enumerate(element) if value < 0]
+        if not positive_support and not negative_support:
             raise ValueError("Computed zero circuit.")
-        return result
+        return SignVector.from_support(positive_support, negative_support, self.ground_set_size)
 
     def _cocircuit_generator(self) -> Iterator[SignVector]:
         if self.rank == 0:
