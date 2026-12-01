@@ -1549,30 +1549,22 @@ def prune(iterable: set[PartialSignVector]) -> set[PartialSignVector]:
         sage: prune(W)
         {(-*+), (+**)}
         sage: prune([partial_sign_vector("000")])
+        {(000)}
+
+    TESTS:
+
+    A sign vector is kept unless another element contains it::
+
+        sage: prune([partial_sign_vector("+0"), partial_sign_vector("-*")])
+        {(+0), (-*)}
+        sage: prune([partial_sign_vector("+0"), partial_sign_vector("p*")])
+        {(p*)}
+        sage: prune([])
         set()
     """
-    if not iterable:
-        return set()
-
-    max_cardinality_length = 1
-    same_cardinality_list = [set()]
-
-    for x in iterable:
-        while x.cardinality() >= max_cardinality_length:
-            same_cardinality_list.append(set())
-            max_cardinality_length += 1
-
-        same_cardinality_list[x.cardinality() - 1].add(x)
-    res = set()
-
-    for i in range(max_cardinality_length - 1, 0, -1):
-        for x in same_cardinality_list[i]:
-            subset_flag = False
-            for y in res:
-                if x.issubset(y):
-                    subset_flag = True
-                    break
-            if not subset_flag:
-                res.add(x)
-
-    return res
+    result = set()
+    # larger elements first, so that every superset is seen before its subsets
+    for element in sorted(set(iterable), key=lambda x: x.cardinality(), reverse=True):
+        if not any(element.issubset(other) for other in result):
+            result.add(element)
+    return result
