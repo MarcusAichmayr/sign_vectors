@@ -407,6 +407,13 @@ class _OrientedMatroid(SageObject):
             (0---)
             sage: om.cocircuit([3])
             (++00)
+
+        TESTS:
+
+        The indices can also be given as a tuple::
+
+            sage: om.cocircuit((0,))
+            (0---)
         """
         element = [0] * self.ground_set_size
         pos = 0
@@ -415,7 +422,7 @@ class _OrientedMatroid(SageObject):
                 pos += 1
                 continue
             # a plain integer, since negating a Sign is slow
-            value = int(self.chirotope_entry(sorted(indices + [i])))
+            value = int(self.chirotope_entry(sorted([*indices, i])))
             if value != 0:
                 # check whether pos is even or odd
                 element[i] = -value if (pos & 1) else value
@@ -451,10 +458,17 @@ class _OrientedMatroid(SageObject):
             (+-+0)
             sage: om.circuit([1, 2, 3])
             (00-+)
+
+        TESTS:
+
+        The indices can also be given as a tuple::
+
+            sage: om.circuit((0, 1, 2))
+            (+-+0)
         """
         element = [0] * self.ground_set_size
         for pos in range(self.rank + 1):
-            rset = indices.copy()
+            rset = list(indices)
             i = rset.pop(pos)
             # a plain integer, since negating a Sign is slow
             value = int(self.chirotope_entry(rset))
