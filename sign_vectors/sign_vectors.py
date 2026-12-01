@@ -489,8 +489,8 @@ class SignVector(SageObject):
             (0+-+++---)
         """
         return self.__class__(
-            self._positive_support | (other._positive_support & ~self._negative_support),
-            self._negative_support | (other._negative_support & ~self._positive_support)
+            self._positive_support | (other._positive_support - self._negative_support),
+            self._negative_support | (other._negative_support - self._positive_support)
         )
 
     def compose_harmonious(self, other: SignVector) -> SignVector:
