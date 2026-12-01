@@ -1025,8 +1025,18 @@ class PartialSignVector(SageObject):
             True
             sage: 0 == PartialSignVector.zero(3)
             True
+
+        A partial sign vector is never equal to a sign vector, except for zero vectors::
+
+            sage: from sign_vectors import sign_vector, zero_sign_vector
+            sage: partial_sign_vector("+0-") == sign_vector("+0-")
+            False
+            sage: sign_vector("+0-") == partial_sign_vector("+0-")
+            False
+            sage: PartialSignVector.zero(3) == zero_sign_vector(3)
+            True
         """
-        if isinstance(other, (SignVector, ExtendedSignVector, PartialSignVector)):
+        if isinstance(other, PartialSignVector):
             return (
                 self._negative_support == other._negative_support
                 and self._positive_support == other._positive_support
