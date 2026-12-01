@@ -601,8 +601,19 @@ class SignVector(SageObject):
             (+-0+0)
             sage: X.flip_signs([0, 3, 4])
             (--0-0)
+
+        TESTS:
+
+        An empty list changes nothing, and an index that is too large is rejected::
+
+            sage: X.flip_signs([])
+            (+-0+0)
+            sage: X.flip_signs([5])
+            Traceback (most recent call last):
+            ...
+            ValueError: bitset capacity does not allow storing the passed iterable
         """
-        indices = FrozenBitset(indices) & self._support()
+        indices = FrozenBitset(indices, capacity=self.length()) & self._support()
         return self.__class__(self._positive_support ^ indices, self._negative_support ^ indices)
 
     def set_to_zero(self, indices: list[int]) -> SignVector:
@@ -633,8 +644,19 @@ class SignVector(SageObject):
             (+-+0+0)
             sage: X.set_to_zero([0, 1, 4])
             (00+000)
+
+        TESTS:
+
+        An empty list changes nothing, and an index that is too large is rejected::
+
+            sage: X.set_to_zero([])
+            (+-+0+0)
+            sage: X.set_to_zero([6])
+            Traceback (most recent call last):
+            ...
+            ValueError: bitset capacity does not allow storing the passed iterable
         """
-        indices = FrozenBitset(indices)
+        indices = FrozenBitset(indices, capacity=self.length())
         return self.__class__(self._positive_support - indices, self._negative_support - indices)
 
     def set_to_plus(self, indices: list[int]) -> SignVector:
@@ -665,8 +687,19 @@ class SignVector(SageObject):
             (+-+0+0)
             sage: X.set_to_plus([0, 1, 4])
             (+++0+0)
+
+        TESTS:
+
+        An empty list changes nothing, and an index that is too large is rejected::
+
+            sage: X.set_to_plus([])
+            (+-+0+0)
+            sage: X.set_to_plus([6])
+            Traceback (most recent call last):
+            ...
+            ValueError: bitset capacity does not allow storing the passed iterable
         """
-        indices = FrozenBitset(indices)
+        indices = FrozenBitset(indices, capacity=self.length())
         return self.__class__(self._positive_support | indices, self._negative_support - indices)
 
     def set_to_minus(self, indices: list[int]) -> SignVector:
@@ -697,8 +730,19 @@ class SignVector(SageObject):
             (+-+0+0)
             sage: X.set_to_minus([0, 1, 4])
             (--+0-0)
+
+        TESTS:
+
+        An empty list changes nothing, and an index that is too large is rejected::
+
+            sage: X.set_to_minus([])
+            (+-+0+0)
+            sage: X.set_to_minus([6])
+            Traceback (most recent call last):
+            ...
+            ValueError: bitset capacity does not allow storing the passed iterable
         """
-        indices = FrozenBitset(indices)
+        indices = FrozenBitset(indices, capacity=self.length())
         return self.__class__(self._positive_support - indices, self._negative_support | indices)
 
     def delete_components(self, indices: list[int]) -> SignVector:
