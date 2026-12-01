@@ -548,8 +548,17 @@ class PartialSignVector(SageObject):
             Traceback (most recent call last):
             ...
             ValueError: Unknown sign 'x'.
+
+        An empty list changes nothing, and an index that is too large is rejected::
+
+            sage: X.set_sign([], "+")
+            (-++0+)
+            sage: X.set_sign([5], "+")
+            Traceback (most recent call last):
+            ...
+            ValueError: bitset capacity does not allow storing the passed iterable
         """
-        indices = FrozenBitset(indices)
+        indices = FrozenBitset(indices, capacity=self.length())
         negative_support = self._negative_support
         zero_support = self._zero_support
         positive_support = self._positive_support
