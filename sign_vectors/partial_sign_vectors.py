@@ -548,6 +548,10 @@ class PartialSignVector(SageObject):
             Traceback (most recent call last):
             ...
             ValueError: Unknown sign 'x'.
+            sage: X.set_sign([0], [2])
+            Traceback (most recent call last):
+            ...
+            ValueError: Unknown sign [2].
 
         An empty list changes nothing, and an index that is too large is rejected::
 
@@ -584,17 +588,20 @@ class PartialSignVector(SageObject):
             return self.__class__(negative_support, zero_support, positive_support)
 
         if isinstance(sign, (list, tuple)):
-            if -1 in sign:
+            negative, zero, positive = -1 in sign, 0 in sign, 1 in sign
+            if not (negative or zero or positive):
+                raise ValueError(f"Unknown sign {sign!r}.")
+            if negative:
                 negative_support = negative_support | indices
             else:
                 negative_support = negative_support - indices
 
-            if 0 in sign:
+            if zero:
                 zero_support = zero_support | indices
             else:
                 zero_support = zero_support - indices
 
-            if 1 in sign:
+            if positive:
                 positive_support = positive_support | indices
             else:
                 positive_support = positive_support - indices
@@ -1371,17 +1378,27 @@ class PartialSignVector(SageObject):
             sage: from sign_vectors.partial_sign_vectors import *
             sage: PartialSignVector.from_iterable([[-1, 0, 1], [0], [-1], [0, 1]])
             (*0-p)
+
+        TESTS::
+
+            sage: PartialSignVector.from_iterable([[1], []])
+            Traceback (most recent call last):
+            ...
+            ValueError: Unknown sign [] at position 1.
         """
         negative_support = []
         zero_support = []
         positive_support = []
         length = 0
         for s in iterable:
-            if -1 in s:
+            negative, zero, positive = -1 in s, 0 in s, 1 in s
+            if not (negative or zero or positive):
+                raise ValueError(f"Unknown sign {s!r} at position {length}.")
+            if negative:
                 negative_support.append(length)
-            if 0 in s:
+            if zero:
                 zero_support.append(length)
-            if 1 in s:
+            if positive:
                 positive_support.append(length)
             length += 1
         return cls.from_support(negative_support, zero_support, positive_support, length)
