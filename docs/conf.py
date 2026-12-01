@@ -48,10 +48,11 @@ extensions = [
     'sphinx_copybutton',
 ]
 
-# Ensure inherited members and docstrings are included in autodoc
+# Ensure inherited members and docstrings are included in autodoc,
+# except those of SageObject and int (such as dump, rename and to_bytes)
 autodoc_default_options = {
     # 'members': True,
-    'inherited-members': True,
+    'inherited-members': 'SageObject, int',
 }
 
 # Add any paths that contain templates here, relative to this directory.
