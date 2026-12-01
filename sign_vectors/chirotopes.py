@@ -241,10 +241,25 @@ class Chirotope:
         return self.as_string() == other.as_string()
 
     def dual(self) -> "Chirotope":
-        r"""Return the dual chirotope."""
-        self._set_entries()
+        r"""
+        Return the dual chirotope.
+
+        TESTS:
+
+        An entry for unsorted indices does not change the dual::
+
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: c = Chirotope.from_matrix(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: c.dual().entries()
+            [0, -, +, +, -, +]
+            sage: c.entry((2, 1))
+            -
+            sage: c.dual().entries()
+            [0, -, +, +, -, +]
+        """
         dual_chirotope = Chirotope(self.ground_set_size - self.rank, self.ground_set_size)
-        for rset, value in self._chirotope_dict.items():
+        for rset in Combinations(self.ground_set_size, self.rank):
+            value = self.entry(rset)
             complement = tuple(i for i in range(self.ground_set_size) if i not in rset)
             inversions = sum(i < j for i in rset for j in complement)
             dual_chirotope._set_entry(complement, Sign(-value if inversions & 1 else value)) # check last bit
