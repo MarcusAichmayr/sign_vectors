@@ -1,0 +1,32 @@
+name: Run doctests
+
+on:
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ["master"]
+    paths:
+      - "**.py"
+      - "tox.ini"
+      - ".github/workflows/doctests.yml"
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  doctests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install tox
+        run: pip install tox
+      # tox installs the package with passagemath (see tox.ini and setup.py) and runs the doctests
+      - name: Run doctests
+        run: tox -e passagemath

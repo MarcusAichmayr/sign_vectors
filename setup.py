@@ -37,6 +37,8 @@ setup(
             "passagemath-flint",
             "passagemath-graphs",
             "passagemath-repl",
+            "passagemath-maxima",
+            "passagemath-pari",
         ],
     },
 )
