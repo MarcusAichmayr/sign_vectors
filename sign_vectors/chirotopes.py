@@ -49,6 +49,11 @@ class Sign(IntEnum):
         -
         sage: Sign("0")
         0
+
+    TESTS::
+
+        sage: [-s for s in Sign]
+        [+, 0, -]
     """
     NEG = -1
     ZERO = 0
@@ -65,7 +70,7 @@ class Sign(IntEnum):
         return str(self)
 
     def __neg__(self):
-        return Sign(-self.value) if self.value != 0 else Sign.ZERO
+        return _NEGATED[self]
 
     @classmethod
     def _missing_(cls, value):
@@ -81,6 +86,10 @@ class Sign(IntEnum):
         if v < 0:
             return cls.NEG
         return cls.ZERO
+
+
+# a dictionary lookup is much faster than creating the negated sign with ``Sign(...)``
+_NEGATED = {Sign.NEG: Sign.POS, Sign.ZERO: Sign.ZERO, Sign.POS: Sign.NEG}
 
 
 class Chirotope:
