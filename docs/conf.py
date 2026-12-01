@@ -14,12 +14,20 @@
 #
 import os
 import sys
+import types
 sys.path.insert(0, os.path.abspath('..'))
 
-# Imports of some subpackages of Sage fail if executed in the wrong order.
-# We work around that issue by having Sphinx import sage.all before trying
-# to import anything from sign_vectors.
-import sage.all
+# Sage is not installed when the documentation is built. To read the docstrings,
+# Sphinx imports each module and replaces Sage by mock objects.
+autodoc_mock_imports = ["sage"]
+
+# Classes derived from a mocked SageObject would all show the signature
+# (*args, **kwargs). A plain stand-in keeps the signatures of their __init__.
+class SageObject:
+    pass
+
+sys.modules["sage.structure.sage_object"] = types.ModuleType("sage.structure.sage_object")
+sys.modules["sage.structure.sage_object"].SageObject = SageObject
 
 # -- Project information -----------------------------------------------------
 
@@ -81,6 +89,19 @@ exclude_patterns = [u'_build', 'Thumbs.db', '.DS_Store']
 
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'sphinx'
+
+# Highlight the examples as in the Sage documentation:
+# "sage:" and "....:" are prompts, lines without a prompt are output.
+highlight_language = "ipythonconsole"
+highlight_options = {
+    "ipythonconsole": {"in1_regex": r"sage: ", "in2_regex": r"[.][.][.][.]: "},
+}
+
+# The copy button copies only the input lines of an example, without the prompts
+# and without comments such as "# random", as in the Sage documentation.
+copybutton_prompt_text = r"sage: |[.][.][.][.]: "
+copybutton_prompt_is_regexp = True
+copybutton_exclude = ".linenos, .c1"
 
 
 # -- Options for HTML output -------------------------------------------------

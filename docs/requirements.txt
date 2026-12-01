@@ -1,4 +1,5 @@
 sphinx
 furo
 sphinx_copybutton
+ipython_pygments_lexers
 
