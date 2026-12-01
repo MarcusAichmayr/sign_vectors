@@ -30,6 +30,7 @@ setup(
         "chirotopes",
     ],
     packages=["sign_vectors",],
+    python_requires=">=3.10",
     extras_require={
         "passagemath": [
             "passagemath-symbolics",

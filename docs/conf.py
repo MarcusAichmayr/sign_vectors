@@ -14,7 +14,7 @@
 #
 import os
 import sys
-sys.path.insert(0, os.path.abspath('../src'))
+sys.path.insert(0, os.path.abspath('..'))
 
 # Imports of some subpackages of Sage fail if executed in the wrong order.
 # We work around that issue by having Sphinx import sage.all before trying
@@ -168,7 +168,7 @@ man_pages = [
 #  dir menu entry, description, category)
 texinfo_documents = [
     (master_doc, 'sign_vectors', u'sign_vectors Documentation',
-     author, 'sign_vectors', 'One line description of project.',
+     author, 'sign_vectors', 'SageMath package for sign vectors, oriented matroids and chirotopes',
      'Miscellaneous'),
 ]
 

@@ -18,4 +18,4 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.21323069
 
-license: "GPL-3.0"
+license: "GPL-3.0-or-later"
