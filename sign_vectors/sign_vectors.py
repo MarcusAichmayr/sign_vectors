@@ -92,7 +92,7 @@ def sign_vector(iterable: list[int] | str | SignVector) -> SignVector:
         - an iterable (e.g. a list or vector) of real values.
           Variables can also occur.
 
-        - a string consisting of ``-``, ``+``, ``0``. Other characters are treated as ``0``.
+        - a string consisting of ``-``, ``+``, ``0``.
 
     OUTPUT:
 
@@ -1263,7 +1263,17 @@ class SignVector(SageObject):
             sage: from sign_vectors import *
             sage: SignVector.from_string("+-0+0")
             (+-0+0)
+
+        TESTS::
+
+            sage: sign_vector("+x-")
+            Traceback (most recent call last):
+            ...
+            ValueError: Unknown sign 'x' in '+x-'.
         """
+        for t in s:
+            if t not in "-0+":
+                raise ValueError(f"Unknown sign {t!r} in {s!r}.")
         return cls.from_support(
             (pos for pos, t in enumerate(s) if t == "+"),
             (pos for pos, t in enumerate(s) if t == "-"),
