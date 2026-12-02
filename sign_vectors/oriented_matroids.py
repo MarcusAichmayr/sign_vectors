@@ -201,6 +201,12 @@ class _OrientedMatroid(SageObject):
             Oriented matroid of dimension 2 with elements of size 3.
             sage: om.dual().cocircuits()
             {(-00), (00+), (00-), (0+0), (0-0), (+00)}
+
+        A loop (element ``1``) and parallel elements (``0`` and ``2``)::
+
+            sage: om = OrientedMatroid(matrix([[1, 0, 2, 0, 1], [0, 0, 0, 1, 1]]))
+            sage: OrientedMatroid.from_cocircuits(om.cocircuits()).rank
+            2
         """
         return _OrientedMatroidFromCocircuits(cocircuits, rank=rank, ground_set_size=ground_set_size)
 
@@ -231,6 +237,12 @@ class _OrientedMatroid(SageObject):
             sage: om = OrientedMatroid.from_circuits([], ground_set_size=4)
             sage: om
             Oriented matroid of dimension 3 with elements of size 4.
+
+        A loop (element ``1``) and parallel elements (``0`` and ``2``)::
+
+            sage: om = OrientedMatroid(matrix([[1, 0, 2, 0, 1], [0, 0, 0, 1, 1]]))
+            sage: OrientedMatroid.from_circuits(om.circuits()).rank
+            2
         """
         return _OrientedMatroidFromCircuits(circuits, rank=rank, ground_set_size=ground_set_size)
 
@@ -1162,15 +1174,16 @@ class _OrientedMatroidFromCocircuits(_OrientedMatroid):
         self._chirotope = Chirotope.from_cocircuits(self.cocircuits(), self.rank, self.ground_set_size)
 
     def _compute_rank(self) -> None:
-        def is_entry_zero_from_cocircuits(zero_supports: set[SignVector], rset: tuple[int]) -> bool:
-            return any(zero_support.issuperset(rset) for zero_support in zero_supports)
-
-        # TODO don't consider loops
-        zero_supports = {frozenset(cocircuit.zero_support()) for cocircuit in self.cocircuits()}
-        for candidate in range(self.ground_set_size + 1):
-            if not all(is_entry_zero_from_cocircuits(zero_supports, rset) for rset in Combinations(self.ground_set_size, candidate)):
-                self._rank = candidate
-                return
+        # Build a basis element by element. The zero supports of the cocircuits are the hyperplanes.
+        # An element is independent of the chosen ones if a hyperplane contains those but not the element.
+        hyperplanes = {frozenset(cocircuit.zero_support()) for cocircuit in self.cocircuits()}
+        rank = 0
+        for e in range(self.ground_set_size):
+            if any(e not in hyperplane for hyperplane in hyperplanes):
+                # keep the hyperplanes that contain all chosen elements
+                hyperplanes = {hyperplane for hyperplane in hyperplanes if e in hyperplane}
+                rank += 1
+        self._rank = rank
 
 
 class _OrientedMatroidFromCircuits(_OrientedMatroid):
@@ -1211,14 +1224,13 @@ class _OrientedMatroidFromCircuits(_OrientedMatroid):
         self._chirotope = Chirotope.from_circuits(create_circuits(circuits), self.rank, self.ground_set_size)
 
     def _compute_rank(self) -> None:
-        def is_entry_zero(rset: tuple[int]) -> bool:
-            return any(support.issubset(rset) for support in self._circuit_supports)
-
-        no_loop_entries = set(range(self.ground_set_size)) - self.loops()
-        for subset_size in range(len(no_loop_entries), -1, -1):
-            if not all(is_entry_zero(rset) for rset in Combinations(no_loop_entries, subset_size)):
-                self._rank = subset_size
-                return
+        # Build a basis element by element. An element is added unless it forms a circuit with the chosen ones.
+        basis = set()
+        for e in range(self.ground_set_size):
+            candidate = basis | {e}
+            if not any(support.issubset(candidate) for support in self._circuit_supports):
+                basis = candidate
+        self._rank = len(basis)
 
     def _compute_loops(self) -> None:
         checked_indices = set()
