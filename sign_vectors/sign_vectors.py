@@ -75,6 +75,7 @@ import warnings
 
 from sage.data_structures.bitset import FrozenBitset
 from sage.misc.prandom import choice
+from sage.structure.element import Matrix
 from sage.structure.sage_object import SageObject
 from sage.symbolic.expression import Expression
 from sage.symbolic.ring import SR
@@ -131,6 +132,13 @@ def sign_vector(iterable: list[int] | str | SignVector) -> SignVector:
 
         sage: sign_vector(sign_vector("+-+"))
         (+-+)
+
+    A matrix is not accepted, since its rows would be taken as entries::
+
+        sage: sign_vector(matrix([[1, -1, 0]]))
+        Traceback (most recent call last):
+        ...
+        TypeError: expected a vector or a list of real values, got a matrix
     """
     if isinstance(iterable, SignVector):
         return iterable
@@ -1268,6 +1276,8 @@ class SignVector(SageObject):
             sage: SignVector.from_iterable(v)
             (+0-0+)
         """
+        if isinstance(iterable, Matrix):
+            raise TypeError("expected a vector or a list of real values, got a matrix")
         positive_support = []
         negative_support = []
         length = 0
