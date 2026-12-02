@@ -147,7 +147,22 @@ def partial_sign_vector(iterable: list[list[int]] | str | SignVector | PartialSi
 
 
 class PartialSignVector(SageObject):
-    r"""A partial sign vector."""
+    r"""
+    A partial sign vector.
+
+    Each component is a nonempty set of signs.
+    A determined component is written as ``+``, ``-`` or ``0``,
+    the others as ``p`` (``0`` or ``+``), ``n`` (``-`` or ``0``), ``/`` (``-`` or ``+``) and ``*`` (any sign).
+
+    EXAMPLES::
+
+        sage: from sign_vectors.partial_sign_vectors import *
+        sage: X = partial_sign_vector("+0pn/*")
+        sage: X
+        (+0pn/*)
+        sage: [X[i] for i in range(6)]
+        [[1], [0], [0, 1], [-1, 0], [-1, 1], [-1, 0, 1]]
+    """
 
     __slots__ = ("_negative_support","_zero_support", "_positive_support" )
 
@@ -1221,8 +1236,31 @@ class PartialSignVector(SageObject):
         """
         return len(self) == len(self.determined_support())
 
-    def to_sign_vector(self, extended=False) -> bool:
-        r"""Convert this partial sign vector to a sign vector."""
+    def to_sign_vector(self, extended=False) -> SignVector:
+        r"""
+        Convert this partial sign vector to a sign vector.
+
+        INPUT:
+
+        - ``extended`` -- a boolean (default: ``False``);
+          if true, return an :class:`ExtendedSignVector`
+
+        EXAMPLES::
+
+            sage: from sign_vectors.partial_sign_vectors import *
+            sage: X = partial_sign_vector("0++-")
+            sage: X.to_sign_vector()
+            (0++-)
+            sage: type(X.to_sign_vector(extended=True))
+            <class 'sign_vectors.partial_sign_vectors.ExtendedSignVector'>
+
+        All components must be determined::
+
+            sage: partial_sign_vector("0p+-").to_sign_vector()
+            Traceback (most recent call last):
+            ...
+            TypeError: not a sign vector
+        """
         if self.is_sign_vector():
             if extended:
                 return ExtendedSignVector(self._positive_support, self._negative_support)
@@ -1444,16 +1482,11 @@ class PartialSignVector(SageObject):
     @classmethod
     def from_sign_vector(cls, sv: SignVector) -> PartialSignVector:
         r"""
-        Return a partial sign vector that is give by a sign vector.
+        Return a partial sign vector that is given by a sign vector.
 
         INPUT:
 
         - ``sv`` -- a sign vector.
-
-        .. NOTE::
-
-            The list ``positive_support`` and ``negative_support`` should be disjoint.
-            For efficiency, this is not checked.
 
         EXAMPLES::
 
@@ -1466,7 +1499,19 @@ class PartialSignVector(SageObject):
         return cls(sv._negative_support, sv._zero_support, sv._positive_support)
 
 class ExtendedSignVector(SignVector):
-    """Utility class for sign vectors with extra functionality."""
+    r"""
+    Utility class for sign vectors with extra functionality.
+
+    EXAMPLES::
+
+        sage: from sign_vectors import sign_vector
+        sage: from sign_vectors.partial_sign_vectors import ExtendedSignVector
+        sage: X = ExtendedSignVector.from_sign_vector(sign_vector("+-0"))
+        sage: X.lower_closure()
+        (pn0)
+        sage: X.upper_closure()
+        (+-*)
+    """
     def _determined_positive_support(self) -> FrozenBitset:
         return self._positive_support
 
@@ -1592,7 +1637,19 @@ class ExtendedSignVector(SignVector):
 
     @classmethod
     def from_sign_vector(cls, sign_vector: SignVector) -> ExtendedSignVector:
-        """Create an extended sign vector from a sign vector."""
+        r"""
+        Create an extended sign vector from a sign vector.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import sign_vector
+            sage: from sign_vectors.partial_sign_vectors import ExtendedSignVector
+            sage: X = ExtendedSignVector.from_sign_vector(sign_vector("+-0"))
+            sage: X
+            (+-0)
+            sage: X == sign_vector("+-0")
+            True
+        """
         return cls(sign_vector._positive_support, sign_vector._negative_support)
 
 

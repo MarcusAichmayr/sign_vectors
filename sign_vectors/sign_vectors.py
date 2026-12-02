@@ -1224,7 +1224,15 @@ class SignVector(SageObject):
         return self.__class__(self._positive_support, self._negative_support)
 
     def is_vector(self) -> bool:
-        r"""Return ``False`` since sign vectors are not vectors."""
+        r"""
+        Return ``False`` since sign vectors are not vectors.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: sign_vector("+-0").is_vector()
+            False
+        """
         return False
 
     def __hash__(self) -> int:
