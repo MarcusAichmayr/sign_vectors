@@ -597,10 +597,34 @@ class SignVector(SageObject):
             (+-00-)
             sage: X*1
             (-+00+)
+
+        TESTS:
+
+        The sign of a symbolic scalar is determined as in :func:`sign_vector`::
+
+            sage: var("a")
+            a
+            sage: assume(a < 0)
+            sage: X * a
+            (+-00-)
+            sage: forget()
+
+        If the sign cannot be determined, a warning is shown and the result is zero
+        (Python shows a warning only once per location, so it is recorded here)::
+
+            sage: import warnings
+            sage: with warnings.catch_warnings(record=True) as caught:
+            ....:     warnings.simplefilter("always")
+            ....:     Y = X * a
+            sage: Y
+            (00000)
+            sage: caught[0].message
+            UserWarning('Cannot determine sign of symbolic expression, using 0 instead.')
         """
-        if value > 0:
+        sign = sign_symbolic(value)
+        if sign > 0:
             return +self
-        if value < 0:
+        if sign < 0:
             return -self
         return zero_sign_vector(self.length())
 
