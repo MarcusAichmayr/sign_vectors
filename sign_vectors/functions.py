@@ -18,6 +18,7 @@ from sage.combinat.posets.posets import Poset
 
 from .partial_sign_vectors import PartialSignVector, ExtendedSignVector
 from . import SignVector, zero_sign_vector
+from .utility import _show_poset
 
 
 def lower_closure(iterable: set[SignVector]) -> set[SignVector]:
@@ -403,9 +404,11 @@ def plot_sign_vectors(iterable: set[SignVector], vertex_size: int = 600, figsize
     - ``vertex_size`` -- the size of the vertices in the plot (default: 600)
     - ``figsize`` -- the size of the figure (default: None)
     - ``aspect_ratio`` -- the aspect ratio of the plot (default: None)
+
+    EXAMPLES::
+
+        sage: from sign_vectors import *
+        sage: W = [sign_vector("++0"), sign_vector("+00"), sign_vector("0-0"), sign_vector("000")]
+        sage: plot_sign_vectors(W)  # needs sage.plot
     """
-    Poset((iterable, lambda X, Y: X.conforms(Y))).plot(
-        vertex_size=vertex_size,
-        element_color="white",
-        vertex_shape="",
-    ).show(figsize=figsize, aspect_ratio=aspect_ratio)
+    _show_poset(Poset((iterable, lambda X, Y: X.conforms(Y))), vertex_size, figsize, aspect_ratio)

@@ -23,7 +23,7 @@ from sage.structure.sage_object import SageObject
 
 from . import SignVector, sign_vector, zero_sign_vector
 from .chirotopes import Sign, Chirotope
-from .utility import classes_same_support, parallel_classes
+from .utility import classes_same_support, parallel_classes, _show_poset
 
 
 class _OrientedMatroid(SageObject):
@@ -1090,11 +1090,7 @@ class _OrientedMatroid(SageObject):
 
             Only works well for small length and dimension.
         """
-        self.face_lattice().plot(
-            vertex_size=vertex_size,
-            element_color="white",
-            vertex_shape="",
-        ).show(figsize=figsize, aspect_ratio=aspect_ratio)
+        _show_poset(self.face_lattice(), vertex_size, figsize, aspect_ratio)
 
 
 class _OrientedMatroidFromMatrix(_OrientedMatroid):
@@ -1349,8 +1345,7 @@ class OrientedMatroid(_OrientedMatroidFromMatrix):
 
         sage: om.face_lattice()
         Finite lattice containing 14 elements
-        sage: om.plot() # not tested
-        Graphics object consisting of 39 graphics primitives
+        sage: om.plot()  # needs sage.plot
 
     The dual oriented matroid is represented by the circuits and vectors::
 

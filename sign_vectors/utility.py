@@ -13,6 +13,7 @@ Utility functions
 #  http://www.gnu.org/licenses/                                             #
 #############################################################################
 
+import warnings
 from typing import Iterator
 
 from . import SignVector
@@ -206,3 +207,20 @@ def classes_same_support(iterable) -> Iterator[set[SignVector]]:
         else:
             support_dict[support].add(element)
     yield from support_dict.values()
+
+
+def _show_poset(poset, vertex_size: int, figsize: int, aspect_ratio) -> None:
+    r"""
+    Show the Hasse diagram of a poset with the elements as labels only.
+
+    The vertices have no marker (``vertex_shape=""``).
+    Matplotlib warns that it ignores the edge color Sage passes for them,
+    so this warning is ignored.
+    """
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="You passed an edgecolor", category=UserWarning)
+        poset.plot(
+            vertex_size=vertex_size,
+            element_color="white",
+            vertex_shape="",
+        ).show(figsize=figsize, aspect_ratio=aspect_ratio)
