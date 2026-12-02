@@ -9,7 +9,7 @@ def readfile(filename):
 
 setup(
     name="sign_vectors",
-    version="1.4",
+    version="1.5",
     description="SageMath package for sign vectors, oriented matroids and chirotopes",
     long_description=readfile("README.md"),
     long_description_content_type="text/markdown",
