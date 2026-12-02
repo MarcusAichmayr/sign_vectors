@@ -200,7 +200,16 @@ class Chirotope:
         return f"Chirotope of rank {self.rank} on ground set of size {self.ground_set_size}"
 
     def as_string(self) -> str:
-        r"""Represent the chirotope as a string."""
+        r"""
+        Represent the chirotope as a string.
+
+        EXAMPLES::
+
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: c = Chirotope.from_matrix(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: c.as_string()
+            '+++++0'
+        """
         return "".join(str(self.entry(tuple(rset))) for rset in Combinations(self.ground_set_size, self.rank))
 
     def entry(self, rset: list[int]) -> Sign:
@@ -256,11 +265,33 @@ class Chirotope:
         return -value if inversions & 1 else value
 
     def entries(self) -> list[Sign]:
-        r"""Return all chirotope entries in lexicographic order."""
+        r"""
+        Return all chirotope entries in lexicographic order.
+
+        EXAMPLES:
+
+        The entries belong to the index sets ``(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)``::
+
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: c = Chirotope.from_matrix(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: c.entries()
+            [+, +, +, +, +, 0]
+        """
         return [self.entry(tuple(rset)) for rset in Combinations(self.ground_set_size, self.rank)]
 
-    def bases(self) -> list[tuple[int]]:
-        r"""Return the bases of the underlying matroid."""
+    def bases(self) -> list[list[int]]:
+        r"""
+        Return the bases of the underlying matroid.
+
+        These are the index sets with a nonzero entry.
+
+        EXAMPLES::
+
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: c = Chirotope.from_matrix(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: c.bases()
+            [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3]]
+        """
         return [rset for rset in Combinations(self.ground_set_size, self.rank) if self.entry(tuple(rset)) != Sign.ZERO]
 
     def _set_entries(self) -> None:
@@ -331,7 +362,20 @@ class Chirotope:
         return dual_chirotope
 
     def oriented_matroid(self) -> "OrientedMatroid":
-        r"""Return the oriented matroid corresponding to the chirotope."""
+        r"""
+        Return the oriented matroid corresponding to the chirotope.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: P = matrix([[1, 2, 0, 0], [0, 1, 2, 3]])
+            sage: c = Chirotope.from_matrix(P)
+            sage: c.oriented_matroid()
+            Oriented matroid of dimension 1 with elements of size 4.
+            sage: c.oriented_matroid() == OrientedMatroid(P)
+            True
+        """
         from sign_vectors import OrientedMatroid  # avoid circular import
         return OrientedMatroid.from_chirotope_class(self)
 
@@ -354,17 +398,59 @@ class Chirotope:
 
     @staticmethod
     def from_matrix(matrix) -> "Chirotope":
-        r"""Construct a chirotope from a matrix."""
+        r"""
+        Construct a chirotope from a matrix.
+
+        EXAMPLES:
+
+        The entries are the signs of the maximal minors::
+
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: P = matrix([[1, 2, 0, 0], [0, 1, 2, 3]])
+            sage: c = Chirotope.from_matrix(P)
+            sage: c
+            Chirotope of rank 2 on ground set of size 4
+            sage: P.matrix_from_columns([1, 3]).det(), c.entry((1, 3))
+            (6, +)
+        """
         return _ChirotopeFromMatrix(matrix)
 
     @staticmethod
     def from_circuits(circuits: set[SignVector], rank: int, ground_set_size: int) -> "Chirotope":
-        r"""Construct a chirotope from its circuits."""
+        r"""
+        Construct a chirotope from its circuits.
+
+        EXAMPLES:
+
+        The circuits determine the chirotope up to sign; its first nonzero entry is ``+``::
+
+            sage: from sign_vectors import *
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: P = matrix([[-1, 2, 0, 0], [0, 1, 2, 3]])
+            sage: Chirotope.from_matrix(P).entries()
+            [-, -, -, +, +, 0]
+            sage: Chirotope.from_circuits(OrientedMatroid(P).circuits(), 2, 4).entries()
+            [+, +, +, -, -, 0]
+        """
         return _ChirotopeFromCircuits(circuits, rank, ground_set_size)
 
     @staticmethod
     def from_cocircuits(cocircuits: set[SignVector], rank: int, ground_set_size: int) -> "Chirotope":
-        r"""Construct a chirotope from its cocircuits."""
+        r"""
+        Construct a chirotope from its cocircuits.
+
+        EXAMPLES:
+
+        The cocircuits determine the chirotope up to sign; its first nonzero entry is ``+``::
+
+            sage: from sign_vectors import *
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: P = matrix([[-1, 2, 0, 0], [0, 1, 2, 3]])
+            sage: Chirotope.from_matrix(P).entries()
+            [-, -, -, +, +, 0]
+            sage: Chirotope.from_cocircuits(OrientedMatroid(P).cocircuits(), 2, 4).entries()
+            [+, +, +, -, -, 0]
+        """
         return _ChirotopeFromCocircuits(cocircuits, rank, ground_set_size)
 
 

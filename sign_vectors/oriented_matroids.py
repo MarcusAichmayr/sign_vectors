@@ -137,6 +137,14 @@ class _OrientedMatroid(SageObject):
         INPUT:
 
         - ``chirotope`` -- an instance of :class:`sign_vectors.chirotopes.Chirotope`.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: from sign_vectors.chirotopes import Chirotope
+            sage: chirotope = Chirotope.from_list([1, 1, 1, 1, 1, 0], 2, 4)
+            sage: OrientedMatroid.from_chirotope_class(chirotope)
+            Oriented matroid of dimension 1 with elements of size 4.
         """
         return _OrientedMatroidFromChirotope(chirotope)
 
@@ -328,17 +336,44 @@ class _OrientedMatroid(SageObject):
 
     @property
     def ground_set_size(self) -> int:
-        r"""The size of the ground set of this oriented matroid."""
+        r"""
+        The size of the ground set of this oriented matroid.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.ground_set_size
+            4
+        """
         return self._ground_set_size
 
     @property
     def ground_set(self) -> set[int]:
-        r"""The ground set of this oriented matroid."""
+        r"""
+        The ground set of this oriented matroid.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.ground_set
+            {0, 1, 2, 3}
+        """
         return set(range(self.ground_set_size))
 
     @property
     def rank(self) -> int:
-        r"""The rank of this oriented matroid."""
+        r"""
+        The rank of this oriented matroid.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.rank
+            2
+        """
         if self._rank is None:
             self._compute_rank()
         return self._rank
@@ -348,13 +383,31 @@ class _OrientedMatroid(SageObject):
 
     @property
     def dimension(self) -> int:
-        r"""The dimension of this oriented matroid."""
+        r"""
+        The dimension of this oriented matroid, that is, its rank minus one.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.dimension
+            1
+        """
         if self._dimension is None:
             self._dimension = self.rank - 1
         return self._dimension
 
     def matroid(self) -> Matroid:
-        r"""The underlying matroid of this oriented matroid."""
+        r"""
+        The underlying matroid of this oriented matroid.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.matroid()
+            Matroid of rank 2 on 4 elements with 5 bases
+        """
         return Matroid(self.ground_set, bases=self._chirotope.bases())
 
     def loops(self) -> set[int]:
@@ -366,6 +419,13 @@ class _OrientedMatroid(SageObject):
         .. NOTE::
 
             The result is cached.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 0, 2, 0]]))
+            sage: om.loops()
+            {1, 3}
         """
         if self._loops is None:
             self._compute_loops()
@@ -378,7 +438,28 @@ class _OrientedMatroid(SageObject):
         )
 
     def parallel_classes(self) -> list[set[int]]:
-        r"""Compute the parallel classes of this oriented matroid."""
+        r"""
+        Compute the parallel classes of this oriented matroid.
+
+        .. SEEALSO::
+
+            - :func:`sign_vectors.utility.parallel_classes`
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.parallel_classes()
+            [{0}, {1}, {2, 3}]
+
+        All loops are in one class::
+
+            sage: om = OrientedMatroid(matrix([[1, 0, 2, 0]]))
+            sage: om.loops()
+            {1, 3}
+            sage: om.parallel_classes()
+            [{0, 2}, {1, 3}]
+        """
         return parallel_classes(self.cocircuits(), self.ground_set_size)
 
     def chirotope_entry(self, indices: list[int]) -> Sign:
@@ -428,7 +509,16 @@ class _OrientedMatroid(SageObject):
         return self._chirotope.entries()
 
     def chirotope_as_string(self) -> str:
-        r"""Represent the chirotope as a string."""
+        r"""
+        Represent the chirotope as a string.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.chirotope_as_string()
+            '+++++0'
+        """
         return self._chirotope.as_string()
 
     def dual(self) -> "_OrientedMatroid":
@@ -436,6 +526,17 @@ class _OrientedMatroid(SageObject):
         Return the dual oriented matroid.
 
         The dual is determined from the chirotope.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.dual()
+            Oriented matroid of dimension 1 with elements of size 4.
+            sage: om.dual().chirotope()
+            [0, -, +, +, -, +]
+            sage: om.dual().dual() == om
+            True
         """
         om = _OrientedMatroid.from_chirotope_class(self._chirotope.dual())
         return om
@@ -662,6 +763,24 @@ class _OrientedMatroid(SageObject):
             - :meth:`cocircuits`
             - :meth:`topes`
             - :meth:`faces`
+
+        EXAMPLES:
+
+        For a matrix, the covectors are the sign vectors of the vectors in its row space::
+
+            sage: from sign_vectors import *
+            sage: P = matrix([[1, 2, 0, 0], [0, 1, 2, 3]])
+            sage: om = OrientedMatroid(P)
+            sage: covectors = om.covectors()
+            sage: len(covectors)
+            13
+            sage: sign_vector(P.row(0) - P.row(1)) in covectors
+            True
+
+        The covectors are the faces of all dimensions::
+
+            sage: covectors == set().union(*om.faces())
+            True
         """
         if self._topes_computed():
             return set().union(*self._all_faces())
@@ -675,6 +794,13 @@ class _OrientedMatroid(SageObject):
 
             - :meth:`covectors`
             - :meth:`faces`
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.elements() == om.covectors()
+            True
         """
         return self.covectors()
 
@@ -688,6 +814,21 @@ class _OrientedMatroid(SageObject):
         .. SEEALSO::
 
             - :meth:`circuits`
+
+        EXAMPLES:
+
+        For a matrix, the vectors are the sign vectors of the vectors in its kernel::
+
+            sage: from sign_vectors import *
+            sage: P = matrix([[1, 2, 0, 0], [0, 1, 2, 3]])
+            sage: om = OrientedMatroid(P)
+            sage: vectors = om.vectors()
+            sage: len(vectors)
+            13
+            sage: sign_vector(P.right_kernel_matrix().row(0)) in vectors
+            True
+            sage: vectors == om.dual().covectors()
+            True
         """
         return self._faces_from_vertices(self.circuits())
 
@@ -700,6 +841,15 @@ class _OrientedMatroid(SageObject):
         .. SEEALSO::
 
             - :meth:`cocircuits`
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: len(om.topes())
+            6
+            sage: om.topes() == om.faces(om.dimension)
+            True
         """
         if not self._topes_computed():
             if self.dimension == -1:
@@ -723,6 +873,17 @@ class _OrientedMatroid(SageObject):
 
             - :meth:`cocircuits`
             - :meth:`topes`
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: [len(faces) for faces in om.faces()]
+            [1, 6, 6]
+            sage: om.faces(-1)
+            {(0000)}
+            sage: om.faces(0) == om.cocircuits()
+            True
         """
         if dimension is None:
             return self._all_faces()
@@ -763,6 +924,13 @@ class _OrientedMatroid(SageObject):
 
             - :meth:`f_vector`
             - :meth:`faces`
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.num_faces()
+            13
         """
         return sum(len(faces) for faces in self._all_faces())
 
@@ -770,12 +938,19 @@ class _OrientedMatroid(SageObject):
         r"""
         Compute the f-vector of the oriented matroid.
 
-        The f-vector (face vector) is a list where the ``i``-th entry is the number of faces of dimension ``i``.
+        The f-vector (face vector) is a list where the entry ``i`` is the number of faces of dimension ``i - 1``.
 
         .. SEEALSO::
 
             - :meth:`num_faces`
             - :meth:`faces`
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.f_vector()
+            [1, 6, 6]
         """
         return [len(faces) for faces in self._all_faces()]
 
@@ -901,6 +1076,14 @@ class _OrientedMatroid(SageObject):
 
         If this is set to true, the object will keep track of connections between faces while computing.
         This improves performance for plotting but slightly slows down other computations.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.set_face_connections(False)
+            sage: om.f_vector()
+            [1, 6, 6]
         """
         self._connect_faces = value
 
@@ -1089,6 +1272,12 @@ class _OrientedMatroid(SageObject):
         .. NOTE::
 
             Only works well for small length and dimension.
+
+        EXAMPLES::
+
+            sage: from sign_vectors import *
+            sage: om = OrientedMatroid(matrix([[1, 2, 0, 0], [0, 1, 2, 3]]))
+            sage: om.plot()  # needs sage.plot
         """
         _show_poset(self.face_lattice(), vertex_size, figsize, aspect_ratio)
 
