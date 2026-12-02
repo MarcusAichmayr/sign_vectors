@@ -54,6 +54,13 @@ class Sign(IntEnum):
 
         sage: [-s for s in Sign]
         [+, 0, -]
+
+    Other strings are not signs::
+
+        sage: Sign("x")
+        Traceback (most recent call last):
+        ...
+        ValueError: Unknown sign 'x'.
     """
     NEG = -1
     ZERO = 0
@@ -79,7 +86,9 @@ class Sign(IntEnum):
                 return cls.POS
             if value == "-":
                 return cls.NEG
-            return cls.ZERO
+            if value == "0":
+                return cls.ZERO
+            raise ValueError(f"Unknown sign {value!r}.")
         v = sign_symbolic(value)
         if v > 0:
             return cls.POS
@@ -393,6 +402,13 @@ class Chirotope:
             Traceback (most recent call last):
             ...
             ValueError: Expected 6 entries for rank 2 on 4 elements, got 3.
+
+        A string may only contain ``+``, ``-`` and ``0``::
+
+            sage: Chirotope.from_list("+x+", 2, 3)
+            Traceback (most recent call last):
+            ...
+            ValueError: Unknown sign 'x'.
         """
         return _ChirotopeFromEntries(entries, rank, ground_set_size)
 
